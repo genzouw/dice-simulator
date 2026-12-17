@@ -20,4 +20,4 @@ permissions:
 
 jobs:
   semantic-pr:
-    uses: genzouw/ci-workflows/.github/workflows/semantic-pr.yml@759791978a092fdde27025a6d8ad2360f9875c48 # v1.5.116
+    uses: genzouw/ci-workflows/.github/workflows/semantic-pr.yml@18e279f3cbd30d8cc4daa4763f1b07517a4c3472 # v1.5.117
