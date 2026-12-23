@@ -120,7 +120,7 @@
           <div class="form-group col-sm-6">
             <label>さいころの面数</label>
             <div class="input-group">
-              <input type="number" placeholder="面のかず" class="form-control" v-model="numberOfFaces" style="text-align: right;" />
+              <input type="number" min="1" step="1" placeholder="面のかず" class="form-control" v-model="numberOfFaces" style="text-align: right;" />
               <div class="input-group-append">
                 <span class="input-group-text">面</span>
               </div>
@@ -130,7 +130,7 @@
           <div class="form-group col-sm-6">
             <label>さいころをふる回数</label>
             <div class="input-group">
-              <input type="number" placeholder="さいころをふる回数" class="form-control" v-model="totalNumberOfTrials" style="text-align: right;" />
+              <input type="number" min="1" step="1" placeholder="さいころをふる回数" class="form-control" v-model="totalNumberOfTrials" style="text-align: right;" />
               <div class="input-group-append">
                 <span class="input-group-text">回</span>
               </div>
@@ -142,9 +142,11 @@
 
     </div>
 
+    <div class="alert alert-danger text-center" role="alert" v-if="errorMessage">{{ errorMessage }}</div>
+
     <div class="row justify-content-center">
       <div class="col-auto">
-        <button class="btn btn-primary" @click="execute">{{ isRunning ? `実験中 ( ${this.cumulativeNumberOfTrials()} / ${this.totalNumberOfTrials} )` : "実験開始" }}</button>
+        <button class="btn btn-primary" @click="execute" :disabled="isRunning">{{ isRunning ? `実験中 ( ${this.cumulativeNumberOfTrials()} / ${this.totalNumberOfTrials} )` : "実験開始" }}</button>
       </div>
     </div>
 
@@ -176,7 +178,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="i in parseInt(numberOfFaces)" :key="i">
+            <tr v-for="i in faceCount" :key="i">
               <td>
                 {{ "●".repeat(i) }}
               </td>
