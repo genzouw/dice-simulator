@@ -49,6 +49,26 @@ test("面数か回数が不正なら、理由を表示して実験を始めな�
   }
 });
 
+test("正しい入力なら、回数分だけふって実験を終える", () => {
+  const { context, options } = load();
+  let tick;
+  let stopped = false;
+  context.setInterval = (fn) => ((tick = fn), 1);
+  context.clearInterval = () => (stopped = true);
+  // parseInt では添字を誤る、指数表記になる値に固定する
+  runInContext("Math.random = () => 1.5e-7", context);
+
+  const state = { ...options.data(), numberOfFaces: 6, totalNumberOfTrials: 3 };
+  state.cumulativeNumberOfTrials = options.methods.cumulativeNumberOfTrials;
+  options.methods.execute.call(state);
+  for (let i = 0; i < 10 && !stopped; i++) tick();
+
+  assert.equal(stopped, true);
+  assert.equal(state.isRunning, false);
+  // vm 内で作った配列は realm が異なるため、展開してから比べる
+  assert.deepEqual([...state.dice], [3, 0, 0, 0, 0, 0]);
+});
+
 test("入力途中の不正な面数では、表の行数を 0 にする", () => {
   for (const numberOfFaces of ["", -1, 1.5]) {
     assert.equal(options.computed.faceCount.call({ numberOfFaces }), 0);
