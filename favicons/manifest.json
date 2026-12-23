@@ -1,13 +1,12 @@
 {
-	"name":				"",
-	"short_name":		"",
+	"name":				"さいころころがしシミュレーター",
+	"short_name":		"さいころ",
 	"description":		"",
-	"start_url":		"/favicons/",
+	"start_url":		"/",
 	"display":			"standalone",
 	"orientation":		"any",
 	"background_color":	"#fff",
 	"theme_color":		"#fff",
-	"orientation":		"any",
 	"icons": [
 		{
 			"src": "/favicons/android-chrome-36x36.png",
