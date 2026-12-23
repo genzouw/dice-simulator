@@ -15,11 +15,7 @@
   "html": {
     "description": [
       "html manager を無効化する。",
-      "本リポジトリの HTML は Bootstrap 4 時代の CDN 参照 (popper.js@1.12.9 + SRI ハッシュ) を含む。",
-      "有効にすると Renovate が popper.js の 1.x / 2.x / digest で 3 本の PR を作る。",
-      "popper.js v2 はパッケージ自体が @popperjs/core へ移行しており、",
-      "CDN の URL とグローバル変数が変わるため、そのまま差し替えると画面が壊れる。",
-      "CI の page-check はページの起動と実験の完了しか確かめず、この破損を検出できない可能性があるため、対象外にする。",
+      "html manager が読むのは cdnjs の URL だけで、本リポジトリの HTML (jsDelivr の Vue と maxcdn の Bootstrap 4 の CSS) には対象が無い。",
       "Dependabot は HTML の CDN 参照を扱わないため、無効化は従来の運用範囲と一致する。"
     ],
     "enabled": false

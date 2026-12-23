@@ -1,3 +1,11 @@
+// ナビゲーションの開閉。見た目の切り替えは Bootstrap の CSS (.collapse.show) に任せる。
+document.querySelectorAll('[data-toggle="collapse"]').forEach((button) => {
+  button.addEventListener("click", () => {
+    const target = document.querySelector(button.dataset.target);
+    button.setAttribute("aria-expanded", target.classList.toggle("show"));
+  });
+});
+
 // 1 以上の整数ならその数値を、それ以外 (空欄・0・負の値・小数) は null を返す
 function parsePositiveInteger(value) {
   const number = Number(value);

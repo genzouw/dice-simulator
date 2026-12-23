@@ -1,4 +1,4 @@
-// ページをヘッドレス Chrome で開き、「実験開始」を押して最後まで進むことを確かめる。
+// ページをヘッドレス Chrome で開き、ナビの開閉と、「実験開始」を押して最後まで進むことを確かめる。
 // 例外、console.error、同じオリジンや CDN の読み込み失敗があれば終了コード 1 で終わる。
 // 依存を増やさないよう、DevTools Protocol をパイプ (fd 3 / 4) で直接やり取りする。
 import { spawn } from "node:child_process";
@@ -103,6 +103,7 @@ async function waitFor(expression, label) {
 }
 
 const button = `document.querySelector("#app button")`;
+const navToggler = `document.querySelector(".navbar-toggler")`;
 let failure;
 try {
   const { targetId } = await send("Target.createTarget", { url: "about:blank" });
@@ -111,10 +112,20 @@ try {
   await send("Network.setBlockedURLs", {
     urls: ["*googletagmanager.com*", "*google-analytics.com*", "*googlesyndication.com*"],
   });
+  // ナビのボタンは狭い画面でだけ表示されるため、スマートフォン相当の幅にする
+  await send("Emulation.setDeviceMetricsOverride", { width: 375, height: 800, deviceScaleFactor: 1, mobile: false });
   await send("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/` });
 
   // マウント前のボタンは "{{ ... }}" のままなので、文言で Vue の起動を判定できる
   await waitFor(`document.readyState === "complete" && ${button}?.textContent.trim() === "実験開始"`, "ページの起動");
+  for (const [display, expanded] of [["block", "true"], ["none", "false"]]) {
+    await evaluate(`${navToggler}.click()`);
+    await waitFor(
+      `getComputedStyle(document.querySelector("#navbarSupportedContent")).display === "${display}" &&
+        ${navToggler}.getAttribute("aria-expanded") === "${expanded}"`,
+      `ナビの開閉 (aria-expanded=${expanded})`,
+    );
+  }
   await evaluate(`${button}.click()`);
   await waitFor(
     `(() => {
