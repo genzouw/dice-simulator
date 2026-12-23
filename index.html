@@ -58,12 +58,12 @@
   <link rel="manifest" href="/favicons/manifest.json">
 
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://dice.genzouw.com/">
+  <meta property="og:url" content="https://dice-simulator.genzouw.com/">
   <meta property="og:title" content="さいころころがしシミュレーター">
   <meta property="og:description" content="さいころころがしシミュレーター">
-  <meta property="og:image" content="https://dice.genzouw.com/favicons/site-tile-150x150.png">
-  <meta property="og:image:width" content="640">
-  <meta property="og:image:height" content="640">
+  <meta property="og:image" content="https://dice-simulator.genzouw.com/favicons/android-chrome-512x512.png">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
   <meta property="og:site_name" content="さいころころがしシミュレーター">
   <meta property="og:locale" content="ja_JP">
   <meta name="twitter:card" content="summary">
@@ -84,13 +84,37 @@
     gtag('config', 'UA-41583079-17');
   </script>
   <script data-ad-client="ca-pub-6278393724888948" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+  <style>
+    /* Bootstrap の既定色はコントラスト比が 4.5:1 に届かないため上書きする */
+    .btn-primary {
+      background-color: #0062cc;
+      border-color: #0062cc;
+    }
+
+    .btn-primary:hover {
+      background-color: #004c9e;
+      border-color: #004c9e;
+    }
+
+    /* Bootstrap の :active は詳細度が高いため、同じセレクタで上書きする */
+    .btn-primary:not(:disabled):not(.disabled):active {
+      background-color: #004085;
+      border-color: #004085;
+    }
+
+    /* 周りの文字と色以外でも区別できるよう下線を付ける */
+    .page-footer a,
+    .page-footer a:hover {
+      color: #80bdff;
+      text-decoration: underline;
+    }
+  </style>
 
 </head>
 
 <body>
   <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-3">
-    <a class="navbar-brand" href="/"></a>
-    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+    <button class="navbar-toggler ml-auto" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
 
@@ -114,9 +138,9 @@
       <div class="col-sm-12 mb-3">
         <div class="form-row">
           <div class="form-group col-sm-6">
-            <label>さいころの面数</label>
+            <label for="number-of-faces">さいころの面数</label>
             <div class="input-group">
-              <input type="number" placeholder="面のかず" class="form-control" v-model="numberOfFaces" style="text-align: right;" />
+              <input id="number-of-faces" type="number" placeholder="面のかず" class="form-control" v-model="numberOfFaces" style="text-align: right;" />
               <div class="input-group-append">
                 <span class="input-group-text">面</span>
               </div>
@@ -124,9 +148,9 @@
           </div>
 
           <div class="form-group col-sm-6">
-            <label>さいころをふる回数</label>
+            <label for="total-number-of-trials">さいころをふる回数</label>
             <div class="input-group">
-              <input type="number" placeholder="さいころをふる回数" class="form-control" v-model="totalNumberOfTrials" style="text-align: right;" />
+              <input id="total-number-of-trials" type="number" placeholder="さいころをふる回数" class="form-control" v-model="totalNumberOfTrials" style="text-align: right;" />
               <div class="input-group-append">
                 <span class="input-group-text">回</span>
               </div>
@@ -151,7 +175,7 @@
     <div class="row mb-3">
       <div class="col-sm-12">
         <div class="progress">
-          <div style="transition:none;" class="progress-bar bg-info" role="progressbar" v-bind:style="{ width: 100*this.cumulativeNumberOfTrials()/this.totalNumberOfTrials + '%' }" v-bind:aria-valuenow="this.cumulativeNumberOfTrials()" aria-valuemin="0" v-bind:aria-valuemax="this.totalNumberOfTrials"></div>
+          <div style="transition:none;" class="progress-bar bg-info" role="progressbar" aria-label="実験の進み具合" v-bind:style="{ width: 100*this.cumulativeNumberOfTrials()/this.totalNumberOfTrials + '%' }" v-bind:aria-valuenow="this.cumulativeNumberOfTrials()" aria-valuemin="0" v-bind:aria-valuemax="this.totalNumberOfTrials"></div>
         </div>
       </div>
     </div>
@@ -174,11 +198,11 @@
           <tbody>
             <tr v-for="i in parseInt(numberOfFaces)" :key="i">
               <td>
-                {{ "●".repeat(i) }}
+                {{ i }} <span aria-hidden="true">{{ "●".repeat(i) }}</span>
               </td>
               <td style="text-align: right;">{{ dice[i - 1] || 0 }}</td>
               <td>
-                <div style="float: left; background-color: #44c;" :style="{ width: (4 * 100 * (dice[i - 1] || 0)/totalNumberOfTrials) + '%' }">&nbsp;</div>
+                <div style="float: left; background-color: #44c;" :style="{ width: (100 * (dice[i - 1] || 0) / Math.max(1, ...dice.slice(0, parseInt(numberOfFaces)))) + '%' }">&nbsp;</div>
               </td>
             </tr>
           </tbody>
@@ -196,7 +220,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/vue@3.5.48/dist/vue.global.prod.js" integrity="sha384-MEKlxmyEkre22xYo0/89HAPNUXQBZzPuW+vG+2gDdv9wGGt0pIVOINMTvMcZBCuy" crossorigin="anonymous"></script>
-  <script src="main.js"></script>
+  <script src="/main.js"></script>
 </body>
 
 </html>
