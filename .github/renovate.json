@@ -15,10 +15,7 @@
   "html": {
     "description": [
       "html manager を無効化する。",
-      "本リポジトリの HTML は版と SRI ハッシュを固定した CDN 参照 (Vue と Bootstrap 4 の CSS) を含む。",
-      "html manager は integrity を更新しないため、版だけを上げるとブラウザが読み込みを拒否する。",
-      "Bootstrap 5 への更新はクラス名と属性が変わり、そのまま差し替えると画面が崩れる。",
-      "CI にブラウザ実行の検証が無くこれらの破損を検出できないため、対象外にする。",
+      "html manager が読むのは cdnjs の URL だけで、本リポジトリの HTML (jsDelivr の Vue と maxcdn の Bootstrap 4 の CSS) には対象が無い。",
       "Dependabot は HTML の CDN 参照を扱わないため、無効化は従来の運用範囲と一致する。"
     ],
     "enabled": false
