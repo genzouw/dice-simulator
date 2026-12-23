@@ -75,3 +75,12 @@ test("入力途中の不正な面数では、表の行数を 0 にする", () =>
   }
   assert.equal(options.computed.faceCount.call({ numberOfFaces: 6 }), 6);
 });
+
+// タイマーは回数の入力値を毎回読むため、実行中に書き換えられないことを保証する
+test("実行中は、面数と回数の入力欄を無効にする", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  for (const model of ["numberOfFaces", "totalNumberOfTrials"]) {
+    const input = html.match(new RegExp(`<input[^>]*v-model="${model}"[^>]*>`))?.[0] ?? "";
+    assert.ok(input.includes(':disabled="isRunning"'), model);
+  }
+});
