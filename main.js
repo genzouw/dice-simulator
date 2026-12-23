@@ -1,3 +1,11 @@
+// ナビゲーションの開閉。見た目の切り替えは Bootstrap の CSS (.collapse.show) に任せる。
+document.querySelectorAll('[data-toggle="collapse"]').forEach((button) => {
+  button.addEventListener("click", () => {
+    const target = document.querySelector(button.dataset.target);
+    button.setAttribute("aria-expanded", target.classList.toggle("show"));
+  });
+});
+
 const { createApp } = Vue;
 
 createApp({
