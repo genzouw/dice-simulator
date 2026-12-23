@@ -25,8 +25,6 @@ createApp({
         }
 
         this.dice[parseInt(Math.random() * this.dice.length)]++;
-
-        app.$forceUpdate();
       }, this.speed);
     },
     cumulativeNumberOfTrials: function () {

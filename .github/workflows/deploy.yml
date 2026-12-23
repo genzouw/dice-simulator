@@ -25,8 +25,16 @@ env:
   CLOUDFRONT_DISTRIBUTION_ID: E6OM0XCJX1HGU
 
 jobs:
+  # ページが動かない変更は本番へ同期しない
+  page-check:
+    uses: ./.github/workflows/page-check.yml
+    permissions:
+      contents: read
+
   deploy:
+    needs: page-check
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     permissions:
       id-token: write # OIDC で AWS ロールを引き受けるために必要

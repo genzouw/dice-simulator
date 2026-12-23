@@ -1,0 +1,31 @@
+# ページをヘッドレス Chrome で開き、実験が最後まで進むことを確かめる。
+# PR では単独で動き、main では deploy.yml から呼ばれて、成功した場合だけ deploy が実行される。
+name: page-check
+
+on:
+  pull_request:
+  workflow_call:
+
+concurrency:
+  group: page-check-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  page-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check page
+        run: node scripts/check-page.mjs .
