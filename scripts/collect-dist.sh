@@ -8,7 +8,7 @@
 # 既定で公開されない。
 #
 # dice-with-a-six.png は index.html / main.js から参照されておらず
-# (og:image も favicons/site-tile-150x150.png を指している)、GitHub の
+# (og:image も favicons/android-chrome-512x512.png を指している)、GitHub の
 # social preview にも使われていない未使用ファイルのため配信対象に
 # 含めない。
 set -euo pipefail
