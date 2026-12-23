@@ -144,7 +144,7 @@
           <div class="form-group col-sm-6">
             <label for="number-of-faces">さいころの面数</label>
             <div class="input-group">
-              <input id="number-of-faces" type="number" placeholder="面のかず" class="form-control" v-model="numberOfFaces" style="text-align: right;" />
+              <input id="number-of-faces" type="number" min="1" step="1" placeholder="面のかず" class="form-control" v-model="numberOfFaces" :disabled="isRunning" style="text-align: right;" />
               <div class="input-group-append">
                 <span class="input-group-text">面</span>
               </div>
@@ -154,7 +154,7 @@
           <div class="form-group col-sm-6">
             <label for="total-number-of-trials">さいころをふる回数</label>
             <div class="input-group">
-              <input id="total-number-of-trials" type="number" placeholder="さいころをふる回数" class="form-control" v-model="totalNumberOfTrials" style="text-align: right;" />
+              <input id="total-number-of-trials" type="number" min="1" step="1" placeholder="さいころをふる回数" class="form-control" v-model="totalNumberOfTrials" :disabled="isRunning" style="text-align: right;" />
               <div class="input-group-append">
                 <span class="input-group-text">回</span>
               </div>
@@ -166,9 +166,11 @@
 
     </div>
 
+    <div class="alert alert-danger text-center" role="alert" v-if="errorMessage">{{ errorMessage }}</div>
+
     <div class="row justify-content-center">
       <div class="col-auto">
-        <button class="btn btn-primary" @click="execute">{{ isRunning ? `実験中 ( ${this.cumulativeNumberOfTrials()} / ${this.totalNumberOfTrials} )` : "実験開始" }}</button>
+        <button class="btn btn-primary" @click="execute" :disabled="isRunning">{{ isRunning ? `実験中 ( ${this.cumulativeNumberOfTrials()} / ${this.totalNumberOfTrials} )` : "実験開始" }}</button>
       </div>
     </div>
 
@@ -200,7 +202,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="i in parseInt(numberOfFaces)" :key="i">
+            <tr v-for="i in faceCount" :key="i">
               <td>
                 {{ i }} <span aria-hidden="true">{{ "●".repeat(i) }}</span>
               </td>
