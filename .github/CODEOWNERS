@@ -1,0 +1,10 @@
+# 本番デプロイが実行・参照するファイルの所有者。
+#
+# デプロイのジョブは本番へ書き込む認証情報を受け取るため、次のファイルを変える PR は人がマージする。
+# 自作 PR の自動マージ (genzouw/dotfiles の bin/gh-owned-prs-review-merge) は、ここに個別の行があるパスを変える PR をマージしない。
+#
+# deploy.yml から呼ぶファイルを増やしたら、このファイルにも足す。
+
+/.github/workflows/page-check.yml @genzouw
+/scripts/collect-dist.sh @genzouw
+/scripts/check-page.mjs @genzouw
