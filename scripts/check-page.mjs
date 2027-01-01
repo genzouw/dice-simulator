@@ -1,4 +1,4 @@
-// ページをヘッドレス Chrome で開き、ナビの開閉、面数の入力、「実験開始」を押して最後まで進むことを確かめる。
+// ページをヘッドレス Chrome で開き、ナビの開閉、面数と回数の入力、「実験開始」を押して最後まで進むことを確かめる。
 // 例外、console.error、同じオリジンや CDN の読み込み失敗があれば終了コード 1 で終わる。
 // 依存を増やさないよう、DevTools Protocol をパイプ (fd 3 / 4) で直接やり取りする。
 import { spawn } from "node:child_process";
@@ -110,6 +110,7 @@ async function waitFor(expression, label) {
 const button = `document.querySelector("#app button")`;
 const navToggler = `document.querySelector(".navbar-toggler")`;
 const facesInput = `document.querySelector("#number-of-faces")`;
+const trialsInput = `document.querySelector("#total-number-of-trials")`;
 let failure;
 try {
   const { targetId } = await send("Target.createTarget", { url: "about:blank" });
@@ -132,9 +133,11 @@ try {
       `ナビの開閉 (aria-expanded=${expanded})`,
     );
   }
-  // 入力欄と data の結び付けは render 関数に手で書いているため、画面の入力が表に反映されることを確かめる
+  // 入力欄と data の結び付けは render 関数に手で書いているため、画面の入力が表の行数と進み具合の最大値に反映されることを確かめる
   await evaluate(`${facesInput}.value = "8"; ${facesInput}.dispatchEvent(new Event("input", { bubbles: true }))`);
   await waitFor(`document.querySelectorAll("#app tbody tr").length === 8`, "面数の変更");
+  await evaluate(`${trialsInput}.value = "50"; ${trialsInput}.dispatchEvent(new Event("input", { bubbles: true }))`);
+  await waitFor(`document.querySelector('[role="progressbar"]').getAttribute("aria-valuemax") === "50"`, "回数の変更");
   await evaluate(`${button}.click()`);
   await waitFor(
     `(() => {
