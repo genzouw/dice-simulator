@@ -1,4 +1,4 @@
-// ページをヘッドレス Chrome で開き、ナビの開閉と、「実験開始」を押して最後まで進むことを確かめる。
+// ページをヘッドレス Chrome で開き、ナビの開閉、面数の入力、「実験開始」を押して最後まで進むことを確かめる。
 // 例外、console.error、同じオリジンや CDN の読み込み失敗があれば終了コード 1 で終わる。
 // 依存を増やさないよう、DevTools Protocol をパイプ (fd 3 / 4) で直接やり取りする。
 import { spawn } from "node:child_process";
@@ -18,6 +18,8 @@ const types = {
   ".png": "image/png",
   ".ico": "image/x-icon",
 };
+// eval を使うコードが入ったら失敗するよう、'unsafe-eval' を許可しない。読み込むホストの制限は検査の対象にしない
+const csp = "script-src 'self' 'unsafe-inline' https:";
 
 const server = createServer(async (req, res) => {
   const { pathname } = new URL(req.url, "http://localhost");
@@ -25,7 +27,10 @@ const server = createServer(async (req, res) => {
   try {
     if (!file.startsWith(root + sep)) throw new Error("outside root");
     const body = await readFile(file);
-    res.writeHead(200, { "content-type": types[extname(file)] ?? "application/octet-stream" });
+    res.writeHead(200, {
+      "content-type": types[extname(file)] ?? "application/octet-stream",
+      "content-security-policy": csp,
+    });
     res.end(body);
   } catch {
     res.writeHead(404).end();
@@ -104,6 +109,7 @@ async function waitFor(expression, label) {
 
 const button = `document.querySelector("#app button")`;
 const navToggler = `document.querySelector(".navbar-toggler")`;
+const facesInput = `document.querySelector("#number-of-faces")`;
 let failure;
 try {
   const { targetId } = await send("Target.createTarget", { url: "about:blank" });
@@ -116,7 +122,7 @@ try {
   await send("Emulation.setDeviceMetricsOverride", { width: 375, height: 800, deviceScaleFactor: 1, mobile: false });
   await send("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/` });
 
-  // マウント前のボタンは "{{ ... }}" のままなので、文言で Vue の起動を判定できる
+  // ボタンは Vue が描画するため、文言で Vue の起動を判定できる
   await waitFor(`document.readyState === "complete" && ${button}?.textContent.trim() === "実験開始"`, "ページの起動");
   for (const [display, expanded] of [["block", "true"], ["none", "false"]]) {
     await evaluate(`${navToggler}.click()`);
@@ -126,6 +132,9 @@ try {
       `ナビの開閉 (aria-expanded=${expanded})`,
     );
   }
+  // 入力欄と data の結び付けは render 関数に手で書いているため、画面の入力が表に反映されることを確かめる
+  await evaluate(`${facesInput}.value = "8"; ${facesInput}.dispatchEvent(new Event("input", { bubbles: true }))`);
+  await waitFor(`document.querySelectorAll("#app tbody tr").length === 8`, "面数の変更");
   await evaluate(`${button}.click()`);
   await waitFor(
     `(() => {
