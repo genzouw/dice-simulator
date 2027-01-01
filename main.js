@@ -18,6 +18,32 @@ function rollDice(dice, random = Math.random) {
   dice[Math.floor(random() * dice.length)]++;
 }
 
+// 数値の入力欄 (ラベルと単位つき)。key は入力値を入れる data の項目名。
+// h は短い名前で、広告などの外部スクリプトのグローバル変数と衝突しうるため、関数の中で受け取る
+function renderNumberField(vm, { key, id, label, placeholder, unit }) {
+  const { h, vModelText, withDirectives } = Vue;
+  const input = h("input", {
+    id,
+    type: "number",
+    min: "1",
+    step: "1",
+    placeholder,
+    class: "form-control",
+    style: { textAlign: "right" },
+    disabled: vm.isRunning,
+    "onUpdate:modelValue": (value) => (vm[key] = value),
+  });
+
+  return h("div", { class: "form-group col-sm-6" }, [
+    h("label", { for: id }, label),
+    h("div", { class: "input-group" }, [
+      // テンプレートの v-model に当たる
+      withDirectives(input, [[vModelText, vm[key]]]),
+      h("div", { class: "input-group-append" }, [h("span", { class: "input-group-text" }, unit)]),
+    ]),
+  ]);
+}
+
 const { createApp } = Vue;
 
 createApp({
@@ -64,5 +90,99 @@ createApp({
         return s + i;
       }, 0);
     },
+  },
+  // テンプレートで書くとブラウザでのコンパイルに eval が要るため、render 関数で書く
+  render() {
+    const { h } = Vue;
+    const trials = this.cumulativeNumberOfTrials();
+    const maxCount = Math.max(1, ...this.dice.slice(0, this.faceCount));
+
+    return [
+      h("h2", null, "さいころをころがしてみよう！"),
+      h("hr"),
+
+      h("h3", null, "実験の準備"),
+      h("div", { class: "row" }, [
+        h("div", { class: "col-sm-12 mb-3" }, [
+          h("div", { class: "form-row" }, [
+            renderNumberField(this, {
+              key: "numberOfFaces",
+              id: "number-of-faces",
+              label: "さいころの面数",
+              placeholder: "面のかず",
+              unit: "面",
+            }),
+            renderNumberField(this, {
+              key: "totalNumberOfTrials",
+              id: "total-number-of-trials",
+              label: "さいころをふる回数",
+              placeholder: "さいころをふる回数",
+              unit: "回",
+            }),
+          ]),
+        ]),
+      ]),
+      this.errorMessage ? h("div", { class: "alert alert-danger text-center", role: "alert" }, this.errorMessage) : null,
+      h("div", { class: "row justify-content-center" }, [
+        h("div", { class: "col-auto" }, [
+          h(
+            "button",
+            { class: "btn btn-primary", disabled: this.isRunning, onClick: this.execute },
+            this.isRunning ? `実験中 ( ${trials} / ${this.totalNumberOfTrials} )` : "実験開始",
+          ),
+        ]),
+      ]),
+      h("hr"),
+
+      h("h3", null, "実験の結果"),
+      h("div", { class: "row mb-3" }, [
+        h("div", { class: "col-sm-12" }, [
+          h("div", { class: "progress" }, [
+            h("div", {
+              class: "progress-bar bg-info",
+              style: { transition: "none", width: `${(100 * trials) / this.totalNumberOfTrials}%` },
+              role: "progressbar",
+              "aria-label": "実験の進み具合",
+              "aria-valuenow": trials,
+              "aria-valuemin": "0",
+              "aria-valuemax": this.totalNumberOfTrials,
+            }),
+          ]),
+        ]),
+      ]),
+      h("div", { class: "row" }, [
+        h("div", { class: "col-sm-12" }, [
+          h("table", { class: "table table-striped table-bordered table-condensed" }, [
+            h("colgroup", null, [h("col"), h("col", { style: { width: "10%" } }), h("col", { style: { width: "70%" } })]),
+            h("thead", null, [
+              h(
+                "tr",
+                null,
+                ["目のかず", "回", ""].map((title) => h("th", { style: { textAlign: "center" } }, title)),
+              ),
+            ]),
+            h(
+              "tbody",
+              null,
+              Array.from({ length: this.faceCount }, (_, index) => {
+                const face = index + 1;
+                const count = this.dice[index] || 0;
+                return h("tr", { key: face }, [
+                  h("td", null, [`${face} `, h("span", { "aria-hidden": "true" }, "●".repeat(face))]),
+                  h("td", { style: { textAlign: "right" } }, count),
+                  h("td", null, [
+                    h(
+                      "div",
+                      { style: { float: "left", backgroundColor: "#44c", width: `${(100 * count) / maxCount}%` } },
+                      "\u00a0",
+                    ),
+                  ]),
+                ]);
+              }),
+            ),
+          ]),
+        ]),
+      ]),
+    ];
   },
 }).mount("#app");

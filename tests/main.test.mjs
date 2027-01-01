@@ -7,7 +7,12 @@ import { createContext, runInContext } from "node:vm";
 function load() {
   let options;
   const context = createContext({
-    Vue: { createApp: (o) => ((options = o), { mount() {} }) },
+    Vue: {
+      createApp: (o) => ((options = o), { mount() {} }),
+      // 描画結果を調べられるよう、渡された値をそのまま木にする
+      h: (type, props, children) => ({ type, props, children }),
+      withDirectives: (vnode) => vnode,
+    },
     document: { querySelectorAll: () => [] },
   });
   runInContext(readFileSync(new URL("../main.js", import.meta.url), "utf8"), context);
@@ -20,6 +25,13 @@ function roll(faces, value) {
   const dice = Array(faces).fill(0);
   context.rollDice(dice, () => value);
   return dice;
+}
+
+// render 関数が返した木から、指定した種類の要素をすべて集める
+function findAll(node, type) {
+  if (Array.isArray(node)) return node.flatMap((child) => findAll(child, type));
+  if (node === null || typeof node !== "object") return [];
+  return [...(node.type === type ? [node] : []), ...findAll(node.children, type)];
 }
 
 test("乱数が指数表記になるほど小さくても、添字は 0 になる", () => {
@@ -77,10 +89,11 @@ test("入力途中の不正な面数では、表の行数を 0 にする", () =>
 });
 
 // タイマーは回数の入力値を毎回読むため、実行中に書き換えられないことを保証する
-test("実行中は、面数と回数の入力欄を無効にする", () => {
-  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-  for (const model of ["numberOfFaces", "totalNumberOfTrials"]) {
-    const input = html.match(new RegExp(`<input[^>]*v-model="${model}"[^>]*>`))?.[0] ?? "";
-    assert.ok(input.includes(':disabled="isRunning"'), model);
+test("実行中だけ、面数と回数の入力欄を無効にする", () => {
+  for (const isRunning of [true, false]) {
+    const state = { ...options.data(), isRunning, faceCount: 6, cumulativeNumberOfTrials: () => 0 };
+    const inputs = findAll(options.render.call(state), "input");
+    const disabled = Object.fromEntries(inputs.map(({ props }) => [props.id, props.disabled]));
+    assert.deepEqual(disabled, { "number-of-faces": isRunning, "total-number-of-trials": isRunning });
   }
 });
